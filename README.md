@@ -1,21 +1,21 @@
 # cypress-serverest
 
 Testes automatizados end-to-end com [Cypress](https://www.cypress.io/) para a
-aplicação [ServeRest](https://serverest.dev/) — cobrindo tanto a **API**
+aplicação [ServeRest](https://serverest.dev/), cobrindo tanto a **API**
 (`/login`, `/usuarios`, `/produtos`, `/carrinhos`) quanto a **UI**
 ([front.serverest.dev](https://front.serverest.dev)): cadastro público,
 área administrativa (usuários e produtos), loja do cliente e logout.
 
 ## Stack
 
-- [Cypress](https://www.cypress.io/) `15` — runner E2E (API e UI)
-- [cypress-plugin-api](https://github.com/filiphric/cypress-plugin-api) `2` — requisições e visualização de API (`cy.api`)
-- [cypress-mochawesome-reporter](https://github.com/LironEr/cypress-mochawesome-reporter) `4` — relatório HTML das execuções
+- [Cypress](https://www.cypress.io/) `15`: runner E2E (API e UI)
+- [cypress-plugin-api](https://github.com/filiphric/cypress-plugin-api) `2`: requisições e visualização de API (`cy.api`)
+- [cypress-mochawesome-reporter](https://github.com/LironEr/cypress-mochawesome-reporter) `4`: relatório HTML das execuções
 - [ESLint](https://eslint.org/) `10` (flat config) + [eslint-plugin-cypress](https://github.com/cypress-io/eslint-plugin-cypress) + [eslint-config-prettier](https://github.com/prettier/eslint-config-prettier)
 - [Prettier](https://prettier.io/) `3`
-- [husky](https://typicode.github.io/husky/) `9` + [lint-staged](https://github.com/lint-staged/lint-staged) `17` — hooks de pré-commit
-- [GitHub Actions](https://docs.github.com/actions) — CI (lint/format + E2E)
-- [Node.js](https://nodejs.org/) `20+` · npm
+- [husky](https://typicode.github.io/husky/) `9` + [lint-staged](https://github.com/lint-staged/lint-staged) `17`: hooks de pré-commit
+- [GitHub Actions](https://docs.github.com/actions): CI (lint/format + E2E)
+- [Node.js](https://nodejs.org/) `20+` e npm
 
 ## Requisitos
 
@@ -43,7 +43,7 @@ Todo `cypress run` gera um relatório HTML (via `cypress-mochawesome-reporter`) 
 e vídeos das execuções.
 
 > Os vídeos ficam em `cypress/reports/html/videos/` e são referenciados por
-> caminho relativo — para compartilhar, leve a pasta `html/` inteira (ou um zip),
+> caminho relativo. Para compartilhar, leve a pasta `html/` inteira (ou um zip),
 > não apenas o `index.html`.
 
 ## Qualidade de código
@@ -65,8 +65,8 @@ O workflow `.github/workflows/ci.yml` roda a cada push na `main` e em cada Pull
 Request (aberto, atualizado ou reaberto), sempre sobre a **branch do PR** (head),
 e não sobre o merge commit. São dois jobs:
 
-- **Lint & Format** — `npm run lint` + `npm run format:check`.
-- **Cypress E2E** — executa toda a suíte e publica como artefatos o relatório
+- **Lint & Format**: `npm run lint` e `npm run format:check`.
+- **Cypress E2E**: executa toda a suíte e publica como artefatos o relatório
   HTML, os vídeos e, em caso de falha, os screenshots.
 
 ## Configuração de ambiente
@@ -110,21 +110,21 @@ cypress/
 
 ### Convenção de nomes dos custom commands
 
-- `cy.api_*` — transporte HTTP puro (ex.: `api_Login`, `api_CriarUsuario`, `api_CriarProduto`).
-- `cy.ui_*` — interação com a interface (ex.: `ui_Login`, `ui_CadastrarUsuario`, `ui_PesquisarProduto`).
+- `cy.api_*`: transporte HTTP puro (ex.: `api_Login`, `api_CriarUsuario`, `api_CriarProduto`).
+- `cy.ui_*`: interação com a interface (ex.: `ui_Login`, `ui_CadastrarUsuario`, `ui_PesquisarProduto`).
 - Comandos de **setup** (estado conhecido) não usam prefixo: `criarUsuario`,
   `criarProduto`, `autenticarViaApi`, `limparUsuarios`, `limparProdutos`, `limparCarrinhos`.
 
 ### Camadas
 
-`fixtures` (dado base) → `factories` (variação/unicidade do dado) →
-`commands/api` + `commands/ui` (transporte HTTP / interação com a UI) →
-`commands/setup` (estado conhecido: `criarUsuario`, `criarProduto`, `autenticarViaApi`) →
-`specs` (comportamento).
+O fluxo parte de `fixtures` (dado base) para `factories` (variação e unicidade do
+dado), depois para `commands/api` e `commands/ui` (transporte HTTP e interação com
+a UI), em seguida para `commands/setup` (estado conhecido: `criarUsuario`,
+`criarProduto`, `autenticarViaApi`) e, por fim, para os `specs` (comportamento).
 
 Rotas protegidas (`/produtos` e `/carrinhos` em escrita) exigem token de
 administrador. O comando `cy.autenticarViaApi()` cria um usuário, autentica e
-devolve `{ user, token }` pronto para uso — é uma pré-condição de **API**. A
+devolve `{ user, token }` pronto para uso. É uma pré-condição de **API**. A
 contraparte de UI é `cy.autenticarViaUi()`, que cria um usuário e autentica pela
 tela de login (`cy.ui_Login()`), devolvendo o usuário criado.
 
@@ -136,8 +136,8 @@ e no nome, respectivamente) e são removidos **antes** de cada execução
 tenha falhado no meio. O filtro é por prefixo (namespace pessoal) para não afetar
 dados de terceiros na base compartilhada do ServeRest.
 
-A limpeza roda em ordem — `limparCarrinhos` → `limparProdutos` → `limparUsuarios` —
-porque o ServeRest não permite excluir um usuário que ainda possui carrinho.
-`limparCarrinhos` faz login como cada usuário do namespace que tenha carrinho
-(a senha vem na própria listagem) e cancela a compra, liberando o usuário para
-exclusão e devolvendo os produtos ao estoque.
+A limpeza roda em ordem (`limparCarrinhos`, depois `limparProdutos` e por fim
+`limparUsuarios`) porque o ServeRest não permite excluir um usuário que ainda
+possui carrinho. `limparCarrinhos` faz login como cada usuário do namespace que
+tenha carrinho (a senha vem na própria listagem) e cancela a compra, liberando o
+usuário para exclusão e devolvendo os produtos ao estoque.
