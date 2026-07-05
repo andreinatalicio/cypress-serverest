@@ -1,0 +1,7 @@
+import "./usuarios.commands";
+
+import "./login.commands";
+
+import "./produtos.commands";
+
+import "./carrinhos.commands";
